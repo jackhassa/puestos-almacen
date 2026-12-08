@@ -410,25 +410,12 @@ export default function ManagerPage() {
     };
   }, [refreshAll, selectedDate]);
 
-  const getManagementToken = () =>
-    window.localStorage.getItem("warehouse-management-session-token");
-
   const runCartAction = async (
     cart: CartRow,
     action: string,
     value: string | null,
     successMessage: string,
   ) => {
-    const token = getManagementToken();
-
-    if (!token) {
-      setActionFeedback({
-        kind: "error",
-        text: "La sesión de Gestor no está disponible. Vuelve a iniciar sesión.",
-      });
-      return;
-    }
-
     const reason = window.prompt("Motivo de la modificación:")?.trim();
     if (!reason) return;
 
@@ -440,7 +427,7 @@ export default function ManagerPage() {
       const { data, error } = await supabase.rpc(
         "warehouse_manager_apply_cart_action",
         {
-          target_session_token: token,
+          target_session_token: "",
           target_cart_id: cart.cart_id,
           target_action: action,
           target_value: value,
@@ -589,17 +576,8 @@ export default function ManagerPage() {
       return;
     }
 
-    const token = getManagementToken();
-    if (!token) {
-      setActionFeedback({
-        kind: "error",
-        text: "La sesión de Gestor no está disponible. Vuelve a iniciar sesión.",
-      });
-      return;
-    }
-
     const { error } = await supabase.rpc("warehouse_manager_set_cart_sla", {
-      target_session_token: token,
+      target_session_token: "",
       target_minutes: minutes,
     });
     if (error) {
@@ -618,7 +596,7 @@ export default function ManagerPage() {
     setHistory([]);
     setHistoryLoading(true);
     try {
-      const { data, error } = await supabase.rpc("warehouse_manager_get_cart_history_open", {
+      const { data, error } = await supabase.rpc("warehouse_manager_get_cart_history_auth", {
         target_cart_id: cart.cart_id,
       });
       if (error) throw new Error(error.message);
